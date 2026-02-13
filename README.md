@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🚀 Smart Bookmark App
 
-## Getting Started
+A full-stack bookmark manager built with Next.js (App Router), Supabase, and Tailwind CSS.
 
-First, run the development server:
+Users can log in using Google OAuth, add private bookmarks, delete them, and see real-time updates across multiple tabs.
+
+🔗 Live Demo: https://smart-bookmark-app-blue.vercel.app/
+
+---
+
+## ✨ Features
+
+- 🔐 Google OAuth Authentication (No email/password)
+- 🧑 Private bookmarks per user (Row Level Security)
+- ➕ Add bookmarks (Title + URL)
+- ❌ Delete bookmarks
+- ⚡ Real-time updates (sync across tabs instantly)
+- 🌐 Deployed on Vercel
+- 🛡 Secure database with Supabase RLS policies
+
+---
+
+## 🛠 Tech Stack
+
+- **Frontend:** Next.js (App Router)
+- **Backend:** Supabase (Auth, Database, Realtime)
+- **Styling:** Tailwind CSS
+- **Deployment:** Vercel
+
+---
+
+## 🗂 Database Schema
+
+Table: `bookmarks`
+
+| Column      | Type        | Description                |
+|------------|------------|----------------------------|
+| id         | uuid       | Primary key                |
+| title      | text       | Bookmark title             |
+| url        | text       | Bookmark URL               |
+| user_id    | uuid       | Linked to authenticated user |
+| created_at | timestamptz| Default: now()             |
+
+---
+
+## 🔐 Security (Row Level Security)
+
+RLS is enabled on the `bookmarks` table.
+
+Policies:
+
+- SELECT → `auth.uid() = user_id`
+- INSERT → `WITH CHECK (auth.uid() = user_id)`
+- DELETE → `auth.uid() = user_id`
+
+This ensures users can only access their own bookmarks.
+
+---
+
+## ⚡ Real-Time Implementation
+
+Supabase Realtime subscriptions are used to listen for:
+
+- INSERT
+- DELETE
+
+When changes occur, bookmarks automatically refresh across all open tabs.
+
+---
+
+## 📦 Local Setup
+
+1. Clone repository
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/your-username/smart-bookmark-app.git
+cd smart-bookmark-app
 ```
+2. Install dependencies
+```bash
+npm install
+```
+3.Create .env.local
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4.npm run dev
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+5. Challenges Faced
+1.RLS INSERT policy required WITH CHECK instead of only USING.
+2.Column naming issue (created_at typo) caused fetch failure.
+3.Google OAuth redirect configuration required correct Supabase callback URL.
+4.Handling environment variables properly for production deployment.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Learn More
+Learnings:
+Implementing secure authentication flows
+Using Row Level Security in production
+Handling real-time subscriptions
+Deploying full-stack applications with environment variables
+Debugging Supabase REST errors
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Final Notes
+1.This project demonstrates:
+2.Secure authentication
+3.Database-level access control
+4.Real-time data synchronization
+5.Production-ready deployment
